@@ -1,4 +1,4 @@
-package stream
+package httpclient
 
 import (
 	"context"

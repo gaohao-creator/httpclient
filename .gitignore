@@ -1,0 +1,10 @@
+.claude/
+.codex/
+.agent/
+.idea/
+.vscode/
+.trae/
+*.exe
+*.test
+*.out
+.DS_Store
