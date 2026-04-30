@@ -1,4 +1,4 @@
-package client
+package httpclient
 
 import (
 	"bytes"
@@ -6,9 +6,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-
-	"github.com/gaohao-creator/httpclient/internal/model"
-	"github.com/gaohao-creator/httpclient/internal/stream"
 )
 
 // HttpClient implements the HttpClient interface.
@@ -31,7 +28,7 @@ func NewHttpClientWithClient(client *http.Client) *HttpClient {
 }
 
 // Do executes the HTTP request.
-func (hc *HttpClient) Do(ctx context.Context, request *model.Request) (*model.Response, error) {
+func (hc *HttpClient) Do(ctx context.Context, request *Request) (*Response, error) {
 	rawReq, err := hc.buildHTTPRequest(ctx, request)
 	if err != nil {
 		return nil, fmt.Errorf("failed to build HTTP request: %w", err)
@@ -57,7 +54,7 @@ func (hc *HttpClient) Do(ctx context.Context, request *model.Request) (*model.Re
 	}
 
 	if rawResp.StatusCode >= 400 {
-		return nil, &model.Error{
+		return nil, &Error{
 			Method:     rawReq.Method,
 			URL:        rawReq.URL.String(),
 			StatusCode: rawResp.StatusCode,
@@ -66,7 +63,7 @@ func (hc *HttpClient) Do(ctx context.Context, request *model.Request) (*model.Re
 		}
 	}
 
-	response := &model.Response{
+	response := &Response{
 		StatusCode:  rawResp.StatusCode,
 		Headers:     rawResp.Header,
 		Body:        body,
@@ -80,8 +77,8 @@ func (hc *HttpClient) Do(ctx context.Context, request *model.Request) (*model.Re
 // DoStream executes a streaming HTTP request using Server-Sent Events.
 func (hc *HttpClient) DoStream(
 	ctx context.Context,
-	request *model.Request,
-) (stream.Stream[*stream.StreamEvent], error) {
+	request *Request,
+) (Stream[*StreamEvent], error) {
 	rawReq, err := hc.buildHTTPRequest(ctx, request)
 	if err != nil {
 		return nil, fmt.Errorf("failed to build HTTP request: %w", err)
@@ -109,7 +106,7 @@ func (hc *HttpClient) DoStream(
 			return nil, readErr
 		}
 
-		return nil, &model.Error{
+		return nil, &Error{
 			Method:     rawReq.Method,
 			URL:        rawReq.URL.String(),
 			StatusCode: rawResp.StatusCode,
@@ -123,14 +120,14 @@ func (hc *HttpClient) DoStream(
 		contentType = "text/event-stream"
 	}
 
-	decoderFactory := stream.GetDecoder(contentType)
+	decoderFactory := GetDecoder(contentType)
 
 	return decoderFactory(ctx, rawResp.Body), nil
 }
 
 func (hc *HttpClient) buildHTTPRequest(
 	ctx context.Context,
-	request *model.Request,
+	request *Request,
 ) (*http.Request, error) {
 	var body io.Reader
 	if len(request.Body) > 0 {
@@ -159,7 +156,7 @@ func (hc *HttpClient) buildHTTPRequest(
 	return httpReq, nil
 }
 
-func (hc *HttpClient) applyAuth(req *http.Request, auth *model.AuthConfig) error {
+func (hc *HttpClient) applyAuth(req *http.Request, auth *AuthConfig) error {
 	switch auth.Type {
 	case "bearer":
 		if auth.APIKey == "" {
@@ -179,3 +176,4 @@ func (hc *HttpClient) applyAuth(req *http.Request, auth *model.AuthConfig) error
 
 	return nil
 }
+
