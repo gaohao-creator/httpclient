@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cp -r internal/model/* model/)",
+      "Bash(cp -r internal/stream/* stream/)",
+      "Bash(rm -rf internal)",
+      "Bash(mv internal/model/*.go model/)",
+      "Bash(mv internal/stream/*.go stream/)"
+    ]
+  }
+}
